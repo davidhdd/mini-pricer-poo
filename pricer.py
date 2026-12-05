@@ -8,3 +8,13 @@ class Market:
         self.spot = spot
         self.r = r
         self.sigma = sigma
+
+
+class Product:
+    """Classe mère : le contrat que tous les produits doivent respecter."""
+
+    def dates(self):
+        raise NotImplementedError("tous les produits doivent avoir des dates")
+
+    def payoff(self, paths, r):
+        raise NotImplementedError("tous les produits doivent avoir un payoff")
