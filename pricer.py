@@ -16,5 +16,20 @@ class Product:
     def dates(self):
         raise NotImplementedError("tous les produits doivent avoir des dates")
 
-    def payoff(self, paths, r):
+    def payoff(self, chemins, r):
         raise NotImplementedError("tous les produits doivent avoir un payoff")
+
+
+class Call(Product):
+    """Call européen de strike K et de maturité T (en années)."""
+
+    def __init__(self, strike=100, T=1):
+        self.strike = strike
+        self.T = T
+
+    def dates(self):
+        return [self.T]
+
+    def payoff(self, chemins, r):
+        S = chemins[:, -1]                                   # spot à maturité
+        return np.exp(-r * self.T) * np.maximum(S - self.strike, 0)
