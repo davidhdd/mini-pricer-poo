@@ -1,4 +1,5 @@
 import numpy as np
+from scipy.stats import norm
 
 
 class Market:
@@ -51,3 +52,10 @@ class Pricer:
                       + marche.sigma * np.sqrt(dt) * Z)          # 5. log-rendements
         chemins = marche.spot * np.exp(np.cumsum(rendements, axis=1))  # 6. trajectoires
         return produit.payoff(chemins, marche.r).mean()          # 7. prix = moyenne
+
+
+def bs_call(spot, strike, r, sigma, T):
+    """Prix exact d'un call européen (formule de Black-Scholes, sans dividende)."""
+    d1 = (np.log(spot / strike) + (r + sigma**2 / 2) * T) / (sigma * np.sqrt(T))
+    d2 = d1 - sigma * np.sqrt(T)
+    return spot * norm.cdf(d1) - strike * np.exp(-r * T) * norm.cdf(d2)
