@@ -33,3 +33,21 @@ class Call(Product):
     def payoff(self, chemins, r):
         S = chemins[:, -1]                                   # spot à maturité
         return np.exp(-r * self.T) * np.maximum(S - self.strike, 0)
+
+
+class Pricer:
+    """Moteur Monte Carlo : simule des trajectoires et fait la moyenne des payoffs."""
+
+    def __init__(self, n=100_000, seed=0):
+        self.n = n            # nombre de scénarios
+        self.seed = seed      # graine : mêmes tirages à chaque appel
+
+    def price(self, produit, marche):
+        dates = produit.dates()                                  # 1. dates du produit
+        dt = np.diff([0] + dates)                                # 2. durées entre dates
+        rng = np.random.default_rng(self.seed)                   # 3. générateur aléatoire
+        Z = rng.standard_normal((self.n, len(dates)))            # 4. gaussiennes (n x k)
+        rendements = ((marche.r - marche.sigma**2 / 2) * dt
+                      + marche.sigma * np.sqrt(dt) * Z)          # 5. log-rendements
+        chemins = marche.spot * np.exp(np.cumsum(rendements, axis=1))  # 6. trajectoires
+        return produit.payoff(chemins, marche.r).mean()          # 7. prix = moyenne
